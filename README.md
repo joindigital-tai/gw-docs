@@ -53,3 +53,9 @@ docker compose up -d
 ```
 
 Make sure DNS records are up to date
+
+# Useful Commands
+```bash
+docker exec caddy caddy reload --config /etc/caddy/Caddyfile
+
+```
