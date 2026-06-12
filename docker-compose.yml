@@ -1,0 +1,72 @@
+services:
+  builder-ap:
+    image: python:3.12-slim
+    volumes:
+      - ./build-ap:/output
+    working_dir: /tmp/schema
+    command: >
+      bash -c "
+        apt-get update -qq && apt-get install -y -qq git &&
+        git clone --depth=1 https://github.com/Telecominfraproject/wlan-ucentral-schema.git . &&
+        pip install --quiet json-schema-for-humans python-json2yaml &&
+        python merge-schema.py schema schema ucentral.yml ucentral.schema.pretty.json 0 1 &&
+        python merge-schema.py state state state.yml ucentral.state.pretty.json 0 1 &&
+        mkdir -p /output &&
+        generate-schema-doc --config expand_buttons=true ucentral.schema.pretty.json /output/ucentral-schema.html &&
+        generate-schema-doc --config expand_buttons=true ucentral.state.pretty.json /output/ucentral-state.html &&
+        sed -i 's/OpenWrt uCentral schema/Join AP Schema/g' /output/ucentral-schema.html &&
+        sed -i 's/OpenWrt uCentral schema/Join AP Schema/g' /output/ucentral-state.html &&
+        echo 'Build complete.'
+      "
+    profiles:
+      - build
+
+  builder-sw:
+    image: python:3.12-slim
+    volumes:
+      - ./build-sw:/output
+    working_dir: /tmp/schema
+    command: >
+      bash -c "
+        apt-get update -qq && apt-get install -y -qq git &&
+        git clone --depth=1 https://github.com/Telecominfraproject/ols-ucentral-schema.git . &&
+        pip install --quiet json-schema-for-humans python-json2yaml &&
+        python merge-schema.py schema schema ucentral.yml ucentral.schema.pretty.json 0 1 &&
+        python merge-schema.py state state state.yml ucentral.state.pretty.json 0 1 &&
+        python merge-schema.py capabilities capabilities connect.capabilities.yml ucentral.capabilities.pretty.json 0 1 &&
+        mkdir -p /output &&
+        generate-schema-doc --config expand_buttons=true ucentral.schema.pretty.json /output/ucentral-schema.html &&
+        generate-schema-doc --config expand_buttons=true ucentral.state.pretty.json /output/ucentral-state.html &&
+        generate-schema-doc --config expand_buttons=true ucentral.capabilities.pretty.json /output/ucentral.capabilities.html &&
+        sed -i 's/OpenWrt uCentral schema/Join Switch Schema/g' /output/ucentral-schema.html &&
+        sed -i 's/OpenWrt uCentral schema/Join Switch Schema/g' /output/ucentral-state.html &&
+        sed -i 's/OpenWrt uCentral schema/Join Switch Schema/g' /output/ucentral.capabilities.html &&
+        echo 'Build complete.'
+      "
+    profiles:
+      - build
+
+  gw-ap-docs:
+    image: nginx:alpine
+    restart: unless-stopped
+    container_name: gw-ap-docs
+    volumes:
+      - ./build-ap:/usr/share/nginx/html:ro
+#    ports: - "8080:80"
+    networks:
+      - openwifi
+
+  gw-sw-docs:
+    image: nginx:alpine
+    restart: unless-stopped
+    container_name: gw-sw-docs
+    volumes:
+      - ./build-sw:/usr/share/nginx/html:ro
+#    ports: - "8080:80"
+    networks:
+      - openwifi
+
+networks:
+  openwifi:
+    external: true
+

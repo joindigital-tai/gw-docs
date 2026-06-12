@@ -1,0 +1,25 @@
+# Gateway/Controller UI
+test-b-gw-ui.graphite.joindigital.com {
+    tls /etc/caddy/certs/restapi-fullchain.pem /etc/caddy/certs/restapi-key.pem
+    reverse_proxy owgw-ui:80
+}
+
+# Provisioning UI
+test-b-gw-prov.graphite.joindigital.com {
+    tls /etc/caddy/certs/restapi-fullchain.pem /etc/caddy/certs/restapi-key.pem
+    reverse_proxy owprov-ui:80
+}
+
+# GW AP Docs
+gw-ap-docs.graphite.joindigital.com {
+    tls /etc/caddy/certs/restapi-fullchain.pem /etc/caddy/certs/restapi-key.pem
+    redir / /ucentral-schema.html 302
+    reverse_proxy gw-ap-docs:80
+}
+
+# GW SW Docs
+gw-sw-docs.graphite.joindigital.com {
+    tls /etc/caddy/certs/restapi-fullchain.pem /etc/caddy/certs/restapi-key.pem
+    redir / /ucentral-schema.html 302
+    reverse_proxy gw-sw-docs:80
+}
