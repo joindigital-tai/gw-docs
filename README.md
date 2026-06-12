@@ -8,6 +8,11 @@ The host is: `test-b-gw.graphite.joindigital.com` or `23.238.9.3`
 
 Which is on RackNerd `Join-LA-VM2`
 
+The sites are live at these two locations.
+
+- [gw-sw-docs](https://gw-sw-docs.graphite.joindigital.com/ucentral-schema.html)
+- [gw-ap-docs](https://gw-ap-docs.graphite.joindigital.com/ucentral-schema.html)
+
 # Caddy
 Since test-b is an openwifi instance it already has caddy.
 
